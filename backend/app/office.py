@@ -1,4 +1,8 @@
-"""Wires the team together and runs it: one schedule per agent, reports flow to HANI (the director), idle agents take breaks."""
+"""Wires the team together and runs it.
+
+One schedule per agent, reports flow to HANI (the director), idle agents take breaks.
+"""
+
 from __future__ import annotations
 
 import asyncio
@@ -31,7 +35,10 @@ class Office:
         self.ledger = CostLedger(state / "ledger.json")
         self.llm = LLMClient(
             models={Tier.FAST: settings.model_fast, Tier.SMART: settings.model_smart},
-            bus=self.bus, ledger=self.ledger, client=llm_client, api_key=settings.anthropic_api_key,
+            bus=self.bus,
+            ledger=self.ledger,
+            client=llm_client,
+            api_key=settings.anthropic_api_key,
             cache=ResponseCache(settings.response_cache_ttl_s, state / "responses.json"),
             daily_budget_usd=settings.monthly_budget_usd / 30,
         )
@@ -42,16 +49,28 @@ class Office:
 
         self.director = Director(**common)
         self.agents: dict[str, Agent] = {
-            "inv": Investor(market=market, stores=stores, watchlist=settings.watchlist,
-                            threshold_pct=settings.alert_threshold_pct, **common),
-            "atc": ATC(outlook=outlook, stores=stores, vip_senders=settings.vip_senders,
-                       urgent_keywords=settings.urgent_keywords, **common),
+            "inv": Investor(
+                market=market,
+                stores=stores,
+                watchlist=settings.watchlist,
+                threshold_pct=settings.alert_threshold_pct,
+                **common,
+            ),
+            "atc": ATC(
+                outlook=outlook,
+                stores=stores,
+                vip_senders=settings.vip_senders,
+                urgent_keywords=settings.urgent_keywords,
+                **common,
+            ),
             "learn": Learning(stores=stores, **common),
             "asst": Assistant(outlook=outlook, stores=stores, **common),
         }
         self.intervals = {
-            "inv": settings.interval_investor_s, "atc": settings.interval_atc_s,
-            "learn": settings.interval_learning_s, "asst": settings.interval_assistant_s,
+            "inv": settings.interval_investor_s,
+            "atc": settings.interval_atc_s,
+            "learn": settings.interval_learning_s,
+            "asst": settings.interval_assistant_s,
         }
         self._tasks: list[asyncio.Task] = []
         self._locks = {k: asyncio.Lock() for k in [*self.agents, "dir"]}
@@ -77,7 +96,9 @@ class Office:
     async def start(self) -> None:
         for aid in self.everyone:
             self.bus.emit(aid, Kind.ARRIVE, "Clocked in")
-        self._tasks = [asyncio.create_task(self._loop(aid, sec), name=f"loop-{aid}") for aid, sec in self.intervals.items()]
+        self._tasks = [
+            asyncio.create_task(self._loop(aid, sec), name=f"loop-{aid}") for aid, sec in self.intervals.items()
+        ]
         self._tasks.append(asyncio.create_task(self._brief_loop(), name="brief"))
         self._tasks.append(asyncio.create_task(self._break_loop(), name="breaks"))
 

@@ -1,4 +1,5 @@
 """HANI (the director): receives every report, reacts to urgent ones, and writes the daily brief."""
+
 from __future__ import annotations
 
 import time
@@ -37,8 +38,15 @@ class Director(Agent):
             return None
 
         body = "\n\n".join(f"## {r.agent}\n{r.summary}" for r in self.inbox.values())
-        res = await self.llm.ask(agent=self.id, tier=self.tier, system=SYSTEM, prompt=body, max_tokens=600,
-                                 label="Writing the daily brief", use_cache=False)
+        res = await self.llm.ask(
+            agent=self.id,
+            tier=self.tier,
+            system=SYSTEM,
+            prompt=body,
+            max_tokens=600,
+            label="Writing the daily brief",
+            use_cache=False,
+        )
         self.last_brief_at, self.last_brief = time.time(), res.text
         self.bus.emit(self.id, Kind.BRIEF, "Daily brief ready", data={"brief": res.text})
         return Report(self.id, res.text)

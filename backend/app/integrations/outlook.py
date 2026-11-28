@@ -3,10 +3,11 @@
 Deliberately limited: the agents can read mail, read the calendar and save reply DRAFTS.
 Nothing in this module can send an email.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 
 @dataclass(frozen=True)
@@ -45,10 +46,15 @@ class Outlook:
             return r.json()
 
     async def unread(self, limit: int = 50) -> list[Email]:
-        raw = await self._get("/mailFolders/inbox/messages", {
-            "$filter": "isRead eq false", "$top": limit, "$orderby": "receivedDateTime desc",
-            "$select": "id,subject,from,receivedDateTime,bodyPreview,importance",
-        })
+        raw = await self._get(
+            "/mailFolders/inbox/messages",
+            {
+                "$filter": "isRead eq false",
+                "$top": limit,
+                "$orderby": "receivedDateTime desc",
+                "$select": "id,subject,from,receivedDateTime,bodyPreview,importance",
+            },
+        )
         return [
             Email(
                 id=m["id"],
@@ -70,13 +76,22 @@ class Outlook:
             return r.json()["id"]
 
     async def calendar(self, days: int = 2) -> list[CalendarEvent]:
-        start = datetime.now(timezone.utc)
-        raw = await self._get("/calendarView", {
-            "startDateTime": start.isoformat(), "endDateTime": (start + timedelta(days=days)).isoformat(),
-            "$select": "subject,start,end,location", "$orderby": "start/dateTime",
-        })
+        start = datetime.now(UTC)
+        raw = await self._get(
+            "/calendarView",
+            {
+                "startDateTime": start.isoformat(),
+                "endDateTime": (start + timedelta(days=days)).isoformat(),
+                "$select": "subject,start,end,location",
+                "$orderby": "start/dateTime",
+            },
+        )
         return [
-            CalendarEvent(e.get("subject", ""), e["start"]["dateTime"], e["end"]["dateTime"],
-                          (e.get("location") or {}).get("displayName", ""))
+            CalendarEvent(
+                e.get("subject", ""),
+                e["start"]["dateTime"],
+                e["end"]["dateTime"],
+                (e.get("location") or {}).get("displayName", ""),
+            )
             for e in raw.get("value", [])
         ]

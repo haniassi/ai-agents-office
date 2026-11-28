@@ -4,6 +4,7 @@ Run from the backend/ folder:
     uvicorn app.main:app --reload
 then open http://localhost:8000
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -51,9 +52,16 @@ def health() -> dict:
 def state() -> dict:
     office = _office(app)
     return {
-        "agents": [{"id": aid, "name": a.name, "tier": a.tier.value, "on_break": a.on_break,
-                    "last_report": a.last_report.summary if a.last_report else None}
-                   for aid, a in office.everyone.items()],
+        "agents": [
+            {
+                "id": aid,
+                "name": a.name,
+                "tier": a.tier.value,
+                "on_break": a.on_break,
+                "last_report": a.last_report.summary if a.last_report else None,
+            }
+            for aid, a in office.everyone.items()
+        ],
         "costs": office.ledger.snapshot(),
         "brief": office.director.last_brief,
     }
@@ -85,8 +93,13 @@ async def events(ws: WebSocket) -> None:
     await ws.accept()
     queue = office.bus.subscribe()
     try:
-        await ws.send_json({"type": "snapshot", "costs": office.ledger.snapshot(),
-                            "events": [e.to_json() for e in office.bus.history[-40:]]})
+        await ws.send_json(
+            {
+                "type": "snapshot",
+                "costs": office.ledger.snapshot(),
+                "events": [e.to_json() for e in office.bus.history[-40:]],
+            }
+        )
         while True:
             event = await queue.get()
             await ws.send_json({"type": "event", "event": event.to_json(), "costs": office.ledger.snapshot()})

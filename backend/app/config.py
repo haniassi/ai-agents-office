@@ -1,4 +1,5 @@
 """Runtime configuration, read once from environment variables (and an optional .env file)."""
+
 from __future__ import annotations
 
 import os
@@ -58,7 +59,9 @@ class Settings:
     idle_break_s: int = field(default_factory=lambda: int(_env_float("IDLE_BREAK_S", 300)))
 
     # --- Paths ---
-    data_dir: Path = field(default_factory=lambda: Path(_env("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data"))))
+    data_dir: Path = field(
+        default_factory=lambda: Path(_env("DATA_DIR", str(Path(__file__).resolve().parent.parent / "data")))
+    )
 
     @property
     def has_claude(self) -> bool:

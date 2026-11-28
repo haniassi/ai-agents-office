@@ -1,4 +1,5 @@
 """Shared agent behaviour: code-first work loop, reporting, and idle/break state for the office."""
+
 from __future__ import annotations
 
 import time

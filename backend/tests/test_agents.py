@@ -1,9 +1,9 @@
 from datetime import date
 
+from app.agents.assistant import due_reminders
 from app.agents.atc import triage
 from app.agents.investor import build_positions, find_alerts
 from app.agents.learning import changed_notes, upcoming
-from app.agents.assistant import due_reminders
 from app.integrations.market import Quote
 from app.integrations.outlook import Email
 
@@ -18,7 +18,10 @@ def test_alerts_only_above_threshold():
 
 
 def test_positions_and_pnl():
-    holdings = [{"symbol": "NVDA", "quantity": 10, "buy_price": 80}, {"symbol": "MISSING", "quantity": 1, "buy_price": 1}]
+    holdings = [
+        {"symbol": "NVDA", "quantity": 10, "buy_price": 80},
+        {"symbol": "MISSING", "quantity": 1, "buy_price": 1},
+    ]
     (p,) = build_positions(holdings, [Quote("NVDA", 100, 1.0, 99)])
     assert p.pnl == 200 and round(p.pnl_pct, 1) == 25.0
 
@@ -43,8 +46,12 @@ def test_triage_vip_domain():
 
 
 def test_upcoming_deadlines_sorted_and_bounded():
-    d = [{"title": "late", "due": "2026-12-30"}, {"title": "b", "due": "2026-12-05"}, {"title": "a", "due": "2026-12-01"},
-         {"title": "past", "due": "2026-11-01"}]
+    d = [
+        {"title": "late", "due": "2026-12-30"},
+        {"title": "b", "due": "2026-12-05"},
+        {"title": "a", "due": "2026-12-01"},
+        {"title": "past", "due": "2026-11-01"},
+    ]
     assert [x["title"] for x in upcoming(d, 14, today=date(2026, 11, 26))] == ["a", "b"]
 
 

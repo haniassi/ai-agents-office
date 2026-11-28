@@ -74,6 +74,7 @@ def test_bus_drops_oldest_for_slow_subscribers():
 
 def test_ledger_persists(tmp_path):
     from app.pricing import Usage
+
     path = tmp_path / "ledger.json"
     CostLedger(path).record_llm("dir", 0.02, Usage(100, 50))
     assert CostLedger(path).snapshot()["agents"]["dir"]["spent"] == 0.02

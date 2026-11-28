@@ -1,4 +1,5 @@
 """Per-agent spend and savings, persisted to disk so the numbers survive restarts."""
+
 from __future__ import annotations
 
 import json

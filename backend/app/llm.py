@@ -6,15 +6,17 @@ Every call goes through here so that it can be:
 - sent with prompt caching on the (stable) system prompt,
 - metered: tokens -> dollars -> ledger -> live event for the office.
 """
+
 from __future__ import annotations
 
 import asyncio
 import inspect
 import json
 import re
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from enum import Enum
-from typing import Any, Awaitable, Callable
+from enum import StrEnum
+from typing import Any
 
 from .cache import ResponseCache, make_key
 from .events import EventBus, Kind
@@ -22,8 +24,8 @@ from .ledger import CostLedger
 from .pricing import Usage, cost_of, estimate_cost
 
 
-class Tier(str, Enum):
-    FAST = "fast"    # classification, summaries, short plans
+class Tier(StrEnum):
+    FAST = "fast"  # classification, summaries, short plans
     SMART = "smart"  # analysis, writing on the user's behalf
 
 
@@ -108,7 +110,9 @@ class LLMClient:
         use_cache: bool = True,
     ) -> LLMResult:
         """Structured output: the model is forced to answer by calling a single tool whose input is our JSON schema."""
-        sink = Tool(name=name, description="Return the result in this exact structure.", parameters=schema, fn=lambda **kw: kw)
+        sink = Tool(
+            name=name, description="Return the result in this exact structure.", parameters=schema, fn=lambda **kw: kw
+        )
         return await self._run(agent, tier, system, prompt, [sink], name, max_tokens, label, use_cache)
 
     # ------------------------------------------------------------------ internals
@@ -150,7 +154,9 @@ class LLMClient:
                 blocks = list(resp.content)
 
                 if forced:
-                    data = next((b.input for b in blocks if getattr(b, "type", "") == "tool_use" and b.name == forced), None)
+                    data = next(
+                        (b.input for b in blocks if getattr(b, "type", "") == "tool_use" and b.name == forced), None
+                    )
                     text = json.dumps(data, ensure_ascii=False) if data is not None else ""
                     break
 
@@ -168,8 +174,9 @@ class LLMClient:
 
         cost = cost_of(model, usage)
         self._ledger.record_llm(agent, cost, usage)
-        self._bus.emit(agent, Kind.LLM_DONE, _first_line(text) or label, model=model, cost=cost,
-                       data={"tokens": usage.total})
+        self._bus.emit(
+            agent, Kind.LLM_DONE, _first_line(text) or label, model=model, cost=cost, data={"tokens": usage.total}
+        )
         if use_cache and self._cache:
             self._cache.set(key, {"text": text, "data": data, "cost": cost})
         return LLMResult(text=text, data=data, model=model, usage=usage, cost=cost)

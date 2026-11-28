@@ -1,4 +1,5 @@
 """AI Assistant: daily life. Calendar and reminders are code; Haiku writes a short plan only when the agenda changed."""
+
 from __future__ import annotations
 
 import hashlib
@@ -13,7 +14,9 @@ SYSTEM = "You are AI Assistant. Turn the agenda into a short, practical plan for
 
 
 def due_reminders(reminders: list[dict], until: date) -> list[dict]:
-    return sorted((r for r in reminders if r.get("when", "9999") <= until.isoformat() + "T23:59"), key=lambda r: r["when"])
+    return sorted(
+        (r for r in reminders if r.get("when", "9999") <= until.isoformat() + "T23:59"), key=lambda r: r["when"]
+    )
 
 
 class Assistant(Agent):
@@ -36,8 +39,14 @@ class Assistant(Agent):
             self.solved_by_code(f"Agenda unchanged · {len(events)} events, {len(reminders)} reminders")
             return Report(self.id, f"{len(events)} events, {len(reminders)} reminders", agenda)
 
-        res = await self.llm.ask(agent=self.id, tier=self.tier, system=SYSTEM, max_tokens=300,
-                                 label="Planning tomorrow", prompt=json.dumps(agenda, ensure_ascii=False))
+        res = await self.llm.ask(
+            agent=self.id,
+            tier=self.tier,
+            system=SYSTEM,
+            max_tokens=300,
+            label="Planning tomorrow",
+            prompt=json.dumps(agenda, ensure_ascii=False),
+        )
         seen["agenda"] = digest
         self.stores.seen.write(seen)
         return Report(self.id, res.text, agenda)

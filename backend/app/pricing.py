@@ -4,6 +4,7 @@ Prices are USD per million tokens. They change, so check https://claude.com/pric
 override them here if needed. Haiku 5.5 is listed for prompts up to 100K tokens; this
 project keeps prompts far below that.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -32,7 +33,7 @@ class Usage:
     cache_creation_input_tokens: int = 0
     cache_read_input_tokens: int = 0
 
-    def __add__(self, other: "Usage") -> "Usage":
+    def __add__(self, other: Usage) -> Usage:
         return Usage(
             self.input_tokens + other.input_tokens,
             self.output_tokens + other.output_tokens,
@@ -45,7 +46,7 @@ class Usage:
         return self.input_tokens + self.output_tokens + self.cache_creation_input_tokens + self.cache_read_input_tokens
 
     @classmethod
-    def from_api(cls, usage: object) -> "Usage":
+    def from_api(cls, usage: object) -> Usage:
         """Build from the `usage` block of an Anthropic Messages API response."""
         return cls(
             input_tokens=getattr(usage, "input_tokens", 0) or 0,

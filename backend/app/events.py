@@ -1,24 +1,25 @@
 """Typed events and an in-process pub/sub bus that streams them to the 3D office."""
+
 from __future__ import annotations
 
 import asyncio
 import time
 from collections import deque
 from dataclasses import asdict, dataclass, field
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 
-class Kind(str, Enum):
-    ARRIVE = "arrive"        # agent clocks in
-    CODE = "code"            # task solved by plain code, no LLM call
+class Kind(StrEnum):
+    ARRIVE = "arrive"  # agent clocks in
+    CODE = "code"  # task solved by plain code, no LLM call
     LLM_START = "llm_start"  # agent started an LLM call
-    LLM_DONE = "llm_done"    # LLM call finished (carries cost)
-    BREAK = "break"          # idle: walks to the lounge
-    BACK = "back"            # returns to the desk
-    SAY = "say"              # one agent talks to another
-    ALERT = "alert"          # something needs attention
-    BRIEF = "brief"          # HANI (the director) published a brief
+    LLM_DONE = "llm_done"  # LLM call finished (carries cost)
+    BREAK = "break"  # idle: walks to the lounge
+    BACK = "back"  # returns to the desk
+    SAY = "say"  # one agent talks to another
+    ALERT = "alert"  # something needs attention
+    BRIEF = "brief"  # HANI (the director) published a brief
     ERROR = "error"
 
 

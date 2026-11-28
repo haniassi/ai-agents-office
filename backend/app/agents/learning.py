@@ -3,6 +3,7 @@
 Deadlines and progress are code. Claude (Haiku) only summarises notes that are new or changed,
 tracked by a content hash so an unchanged file is never summarised twice.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -55,8 +56,12 @@ class Learning(Agent):
         summaries = []
         for path, digest in changed_notes(self.stores.notes_dir, known):
             res = await self.llm.ask(
-                agent=self.id, tier=self.tier, system=SYSTEM, max_tokens=700,
-                label=f"Summarising {path.stem}", prompt=path.read_text(errors="ignore")[:40_000],
+                agent=self.id,
+                tier=self.tier,
+                system=SYSTEM,
+                max_tokens=700,
+                label=f"Summarising {path.stem}",
+                prompt=path.read_text(errors="ignore")[:40_000],
             )
             summaries.append({"file": path.name, "summary": res.text})
             known[path.name] = digest
@@ -65,8 +70,16 @@ class Learning(Agent):
 
         lines = [f"{d['due']}: {d['title']}" for d in soon[:5]]
         progress = ", ".join(f"{c['course']} {c.get('progress_pct', 0)}%" for c in courses)
-        summary = f"{len(soon)} deadlines soon" + (f" (next: {lines[0]})" if lines else "") + (f" · {progress}" if progress else "")
+        summary = (
+            f"{len(soon)} deadlines soon"
+            + (f" (next: {lines[0]})" if lines else "")
+            + (f" · {progress}" if progress else "")
+        )
         if summaries:
             summary += f" · {len(summaries)} new note summaries"
-        return Report(self.id, summary, {"deadlines": soon, "summaries": summaries}, urgent=any(
-            d["due"] <= (date.today() + timedelta(days=2)).isoformat() for d in soon))
+        return Report(
+            self.id,
+            summary,
+            {"deadlines": soon, "summaries": summaries},
+            urgent=any(d["due"] <= (date.today() + timedelta(days=2)).isoformat() for d in soon),
+        )

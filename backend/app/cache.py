@@ -1,4 +1,5 @@
 """Response cache: the same question within the TTL returns the stored answer instead of a new LLM call."""
+
 from __future__ import annotations
 
 import hashlib

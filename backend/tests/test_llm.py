@@ -62,14 +62,23 @@ def test_tool_loop_runs_tools_and_returns_final_text(make_llm):
 
 def test_extract_forces_structured_output(make_llm):
     llm, fake = make_llm(response([tool_block("classify", {"important_ids": ["m1"]})], stop="tool_use"))
-    res = run(llm.extract(agent="atc", tier=Tier.FAST, system="s", prompt="emails", name="classify",
-                          schema={"properties": {"important_ids": {"type": "array"}}}))
+    res = run(
+        llm.extract(
+            agent="atc",
+            tier=Tier.FAST,
+            system="s",
+            prompt="emails",
+            name="classify",
+            schema={"properties": {"important_ids": {"type": "array"}}},
+        )
+    )
     assert res.data == {"important_ids": ["m1"]}
     assert fake.calls[0]["tool_choice"] == {"type": "tool", "name": "classify"}
 
 
 def test_budget_guard_blocks_calls(make_llm, ledger):
     from app.pricing import Usage
+
     ledger.record_llm("x", 5.0, Usage())
     llm, fake = make_llm(response([text_block("never")]), budget=1.0)
     with pytest.raises(BudgetExceeded):

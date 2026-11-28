@@ -23,9 +23,13 @@ def tool_block(name, input, id="tu_1"):
 
 
 def response(blocks, stop="end_turn", inp=1000, out=200):
-    return SimpleNamespace(content=blocks, stop_reason=stop,
-                           usage=SimpleNamespace(input_tokens=inp, output_tokens=out,
-                                                 cache_creation_input_tokens=0, cache_read_input_tokens=0))
+    return SimpleNamespace(
+        content=blocks,
+        stop_reason=stop,
+        usage=SimpleNamespace(
+            input_tokens=inp, output_tokens=out, cache_creation_input_tokens=0, cache_read_input_tokens=0
+        ),
+    )
 
 
 class FakeAnthropic:
@@ -55,7 +59,14 @@ def ledger():
 def make_llm(bus, ledger):
     def _make(*responses, cache=True, budget=None):
         fake = FakeAnthropic(*responses)
-        llm = LLMClient(models=MODELS, bus=bus, ledger=ledger, client=fake,
-                        cache=ResponseCache(3600) if cache else None, daily_budget_usd=budget)
+        llm = LLMClient(
+            models=MODELS,
+            bus=bus,
+            ledger=ledger,
+            client=fake,
+            cache=ResponseCache(3600) if cache else None,
+            daily_budget_usd=budget,
+        )
         return llm, fake
+
     return _make

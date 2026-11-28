@@ -1,4 +1,5 @@
 """Market data from Finnhub (https://finnhub.io). Read-only by design: there is no trading code in this project."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -42,7 +43,15 @@ class MarketData:
         async with httpx.AsyncClient(timeout=self._timeout) as http:
             r = await http.get(
                 f"{self.BASE}/company-news",
-                params={"symbol": symbol, "from": str(today - timedelta(days=days)), "to": str(today), "token": self._key},
+                params={
+                    "symbol": symbol,
+                    "from": str(today - timedelta(days=days)),
+                    "to": str(today),
+                    "token": self._key,
+                },
             )
             r.raise_for_status()
-        return [{"headline": n.get("headline", ""), "source": n.get("source", ""), "url": n.get("url", "")} for n in r.json()[:limit]]
+        return [
+            {"headline": n.get("headline", ""), "source": n.get("source", ""), "url": n.get("url", "")}
+            for n in r.json()[:limit]
+        ]

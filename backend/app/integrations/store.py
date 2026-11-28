@@ -1,4 +1,5 @@
 """Small JSON-file stores for data that has no external system: tasks, deadlines, courses, reminders, holdings."""
+
 from __future__ import annotations
 
 import json
@@ -38,7 +39,14 @@ class TaskStore(JsonStore):
         tasks = self.read()
         if any(t["title"].lower() == title.lower() and t["status"] == "open" for t in tasks):
             return next(t for t in tasks if t["title"].lower() == title.lower())
-        task = {"id": uuid.uuid4().hex[:8], "title": title, "owner": owner, "due": due, "status": "open", "source": source}
+        task = {
+            "id": uuid.uuid4().hex[:8],
+            "title": title,
+            "owner": owner,
+            "due": due,
+            "status": "open",
+            "source": source,
+        }
         tasks.append(task)
         self.write(tasks)
         return task
