@@ -1,0 +1,5 @@
+[
+  {"symbol": "GLD", "label": "Gold (GLD ETF)", "quantity": 0, "buy_price": 0},
+  {"symbol": "NVDA", "label": "NVIDIA", "quantity": 0, "buy_price": 0},
+  {"symbol": "ANT", "label": "Anthropic", "quantity": 0, "buy_price": 0}
+]

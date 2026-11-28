@@ -1,0 +1,18 @@
+# secrets and personal data
+.env
+backend/data/portfolio.json
+backend/data/.state/
+backend/data/notes/*
+!backend/data/notes/README.md
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+
+# misc
+*.tmp
+*.tmp.mp4
+.DS_Store
